@@ -1,5 +1,8 @@
 {
   "description": "Memoria FerdiScope: indici e ultime sessioni all'avvio, inoltro degli eventi",
+  "modules": [
+    "./mods/index.ts"
+  ],
   "hooks": {
     "SessionStart": [
       {

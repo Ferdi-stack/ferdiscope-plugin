@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10 — 2026-11-29
+- mod nuove (`hooks/mods/`, caricate da `hooks.json` → `modules`; servono Claude Code con le mod, provato su 2.1.332). Gli hook a comando sono invariati.
+- `/notte`: lavoro notturno in autonomia. `/notte obiettivo: …; finito: …; vieta: …; settimana: <punti %>; finestra: <% 5 ore>` (i tetti mancanti li chiede, poi conferma). La quota viene da `$.session.usage().rateLimits` (`seven_day`, `five_hour`, quelli della status line): senza lettura Notte non parte. A fine turno riparte finché Claude non scrive `NOTTE-FINITO` (dopo aver verificato) o `NOTTE-BLOCCATO: …`; ferma al tetto settimanale (relativo alla partenza), va in pausa al tetto della finestra di 5 ore fino al reset. Vieta sempre git push, pm2, riavvii, deploy, email/messaggi, scritture e `rm` fuori dalla cartella, più i `vieta:`. Riga di stato con quota e stato; `/notte stop`, `/notte stato`. Alla fine Claude salva un `session_summary` su FerdiScope; alla sessione dopo nella stessa cartella compare un avviso. La quota è dell'account: conta anche le altre sessioni aperte.
+- Reflect: su un prompt di Ferdi con frasi da regola ("d'ora in poi", "sempre", "ricordati"…) chiede a Haiku se è una regola duratura (testo mascherato con `$.session.redact`; nessuna chiamata se il prefiltro non scatta, il prompt non aspetta). Se lo è, chiede dove salvarla (FerdiScope progetto, FerdiScope globale `area:globale:strumenti`, CLAUDE.md, non salvare) e solo dopo la scelta manda a Claude l'istruzione di scriverla con `edit_memory` (riga `[S data]`, niente doppioni). `/reflect off|on|stato`. Spenta mentre Notte lavora.
+- Test delle mod: `claude plugin test plugins/ferdiscope`.
+
 ## 0.1.9 — 2026-11-25
 - skill nuove: `contesto-snello` (leggere file, cercare e lanciare comandi senza riempire il contesto) e `agenti-limitati` (massimo 3 sotto-agenti in parallelo, Sonnet per implementare, Opus per revisione e coordinamento). Hook e skill ferdiscope-memoria invariati.
 
