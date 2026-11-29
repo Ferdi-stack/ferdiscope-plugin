@@ -30,7 +30,7 @@ test('PRIVATE KEY tagliata prima dell\'END: mascherata fino alla fine', () => {
 test('PASSWORD/SECRET/TOKEN/API_KEY=valore: maschera il valore, tiene il nome', () => {
   const s = mascheraTesto('export API_KEY="abc123xyz" DB_PASSWORD=pw CLIENT_SECRET=\'s3cr3t!\' FERDISCOPE_TOKEN=tok123456');
   assert.strictEqual(s, 'export API_KEY="[MASCHERATO:valore]" DB_PASSWORD=[MASCHERATO:valore] CLIENT_SECRET=\'[MASCHERATO:valore]\' FERDISCOPE_TOKEN=[MASCHERATO:valore]');
-  assert.strictEqual(mascheraTesto('https://x.it/mcp?token=oEKXf4tDW6z1BP7u&a=1'), 'https://x.it/mcp?token=[MASCHERATO:valore]&a=1');
+  assert.strictEqual(mascheraTesto('https://x.it/mcp?token=finto0123abcDEF9&a=1'), 'https://x.it/mcp?token=[MASCHERATO:valore]&a=1');
 });
 
 test('JSON dentro un testo, anche con virgolette escapate', () => {
