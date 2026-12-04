@@ -1,5 +1,6 @@
 // Hook SessionStart del plugin FerdiScope: chiede a FerdiScope gli indici
-// (globale e del progetto) e li passa a Claude come additionalContext.
+// (globale e del progetto) e li passa a Claude come additionalContext,
+// più una riga sulla wiki LBA del progetto (promemoria o proposta, 0.1.11).
 // Non blocca mai la sessione: esce sempre con 0 e, se qualcosa va storto,
 // passa la riga "memoria FerdiScope non disponibile".
 'use strict';
@@ -41,7 +42,9 @@ async function main() {
     root: segnaposto ? segnaposto.radice : null,
     avvio,
   });
-  rispondi(lib.testoContesto(ctx, segnaposto ? segnaposto.nome : null, { sessioni: avvio }));
+  const base = lib.testoContesto(ctx, segnaposto ? segnaposto.nome : null, { sessioni: avvio });
+  const lba = lib.testoLba({ cwd, segnaposto, ctx, avvio });
+  rispondi(lba ? base + '\n\n' + lba : base);
 }
 
 main().catch(() => rispondi(NON_DISPONIBILE_RISERVA));

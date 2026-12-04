@@ -297,6 +297,64 @@ function analizzaInput(testo) {
   }
 }
 
+// --- wiki LBA (0.1.11) ---
+// Radice del progetto: la cartella del segnaposto `.ferdiscope`, altrimenti la prima
+// cartella che contiene `.git` (cartella o file, come nei worktree). Nessuna delle due → null.
+function radiceProgetto(cwd, segnaposto) {
+  if (segnaposto && segnaposto.radice) return segnaposto.radice;
+  try {
+    if (typeof cwd !== 'string' || !cwd) return null;
+    let corrente = path.resolve(cwd);
+    for (;;) {
+      if (fs.existsSync(path.join(corrente, '.git'))) return corrente;
+      const sopra = path.dirname(corrente);
+      if (sopra === corrente) return null;
+      corrente = sopra;
+    }
+  } catch (e) {
+    return null;
+  }
+}
+
+// Cartelle che non sono progetti: la home, la radice del disco, le cartelle temporanee
+// e quelle di scratch (anche con il nome corto di Windows, es. C:\Users\ROBERT~1\AppData\Local\Temp).
+function cartellaNonProgetto(dir, casa = os.homedir(), temp = os.tmpdir(), nomiTemp = true) {
+  if (typeof dir !== 'string' || !dir) return true;
+  const norm = (d) => path.resolve(d).replace(/[\\/]+$/, '').toLowerCase();
+  const d = norm(dir);
+  if (path.dirname(path.resolve(dir)) === path.resolve(dir)) return true;
+  if (casa && d === norm(casa)) return true;
+  if (temp) {
+    const t = norm(temp);
+    if (d === t || d.startsWith(t + path.sep.toLowerCase()) || d.startsWith(t + '/') || d.startsWith(t + '\\')) return true;
+  }
+  return nomiTemp && /[\\/](tmp|temp|scratch|scratchpad)([\\/]|$)/i.test(dir);
+}
+
+// Riga da aggiungere al contesto di avvio, oppure null.
+// - wiki/index.md presente: promemoria (sempre, anche su resume/compact);
+// - assente: proposta solo all'avvio vero, in un progetto registrato in FerdiScope
+//   (lì si salva il "no") e se Ferdi non ha già detto no (`lba_no` dal server).
+function testoLba({ cwd, segnaposto, ctx, avvio, casa, temp, nomiTemp } = {}) {
+  try {
+    const radice = radiceProgetto(cwd, segnaposto);
+    if (!radice || cartellaNonProgetto(radice, casa, temp, nomiTemp)) return null;
+    if (fs.existsSync(path.join(radice, 'wiki', 'index.md'))) {
+      const schema = fs.existsSync(path.join(radice, 'wiki', 'WIKI-SCHEMA.md'))
+        ? ' e segui `wiki/WIKI-SCHEMA.md`' : '';
+      return `Wiki LBA del progetto: prima di esplorare il codice leggi \`wiki/index.md\`${schema}; a fine sessione aggiorna le pagine toccate.`;
+    }
+    if (!avvio || !ctx || typeof ctx !== 'object') return null;
+    if (!ctx.progetto || ctx.registrato === false || ctx.lba_no === true) return null;
+    if (ctx.lba_no !== false) return null; // server vecchio: non sa dei "no", meglio non proporre
+    const p = ctx.progetto;
+    return `Progetto senza wiki LBA (manca \`wiki/index.md\` in ${radice}). Chiedi a Ferdi, con una domanda breve, se vuole impostarla; non fare niente da solo. ` +
+      `Se dice sì segui la skill ferdiscope:lba-setup. Se dice no salva la chiave \`lba:${p}:no\` nel progetto "${p}" (una riga con data e motivo) e non riproporla.`;
+  } catch (e) {
+    return null;
+  }
+}
+
 module.exports = {
   NON_DISPONIBILE,
   REGOLE,
@@ -313,6 +371,9 @@ module.exports = {
   inoltraEvento,
   testoContesto,
   testoSessioni,
+  radiceProgetto,
+  cartellaNonProgetto,
+  testoLba,
   leggiStdin,
   analizzaInput,
 };

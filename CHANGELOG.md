@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11 — 2026-12-04
+- wiki LBA: all'avvio `session-start.js` cerca `wiki/index.md` nella radice del progetto (segnaposto `.ferdiscope`, altrimenti `.git`, anche nei worktree). Se c'è aggiunge il promemoria di leggerla prima di esplorare il codice (anche su resume/compact). Se manca, all'avvio vero aggiunge la proposta di impostarla: solo in un progetto registrato, se il server dice `lba_no: false` (chiave `lba:<progetto>:no` assente), mai nella home, nella radice del disco, nelle cartelle temporanee o di scratch. Con un server senza `lba_no` non propone niente.
+- skill nuova `lba-setup`: domanda breve, il "no" salvato in `lba:<progetto>:no`, procedura per raw/ e wiki/ (index.md con percorsi controllati, concepts/ dalle aree FerdiScope con link alla chiave, stack/, decisions/, WIKI-SCHEMA.md con INGEST/QUERY/LINT e fine sessione), riga di CLAUDE.md solo dopo l'ok, niente commit, avviso se si è in un worktree.
+- Richiede il server FerdiScope del 2026-12-04 per la proposta (il promemoria funziona con qualsiasi server).
+
 ## 0.1.10 — 2026-11-29
 - mod nuove (`hooks/mods/`, caricate da `hooks.json` → `modules`; servono Claude Code con le mod, provato su 2.1.332). Gli hook a comando sono invariati.
 - `/notte`: lavoro notturno in autonomia. `/notte obiettivo: …; finito: …; vieta: …; settimana: <punti %>; finestra: <% 5 ore>` (i tetti mancanti li chiede, poi conferma). La quota viene da `$.session.usage().rateLimits` (`seven_day`, `five_hour`, quelli della status line): senza lettura Notte non parte. A fine turno riparte finché Claude non scrive `NOTTE-FINITO` (dopo aver verificato) o `NOTTE-BLOCCATO: …`; ferma al tetto settimanale (relativo alla partenza), va in pausa al tetto della finestra di 5 ore fino al reset. Vieta sempre git push, pm2, riavvii, deploy, email/messaggi, scritture e `rm` fuori dalla cartella, più i `vieta:`. Riga di stato con quota e stato; `/notte stop`, `/notte stato`. Alla fine Claude salva un `session_summary` su FerdiScope; alla sessione dopo nella stessa cartella compare un avviso. La quota è dell'account: conta anche le altre sessioni aperte.

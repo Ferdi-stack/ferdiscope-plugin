@@ -362,3 +362,70 @@ test('chiediContesto manda avvio=0 solo su resume/compact', async () => {
     assert.ok(!/avvio=/.test(viste[1]), viste[1]);
   } finally { srv.close(); }
 });
+
+// --- wiki LBA (0.1.11) ---
+const SENZA_ESCLUSIONI = { casa: '/nessuna-casa', temp: '/nessuna-temp', nomiTemp: false };
+function progettoGit(conWiki, conSchema) {
+  const radice = cartellaTmp();
+  fs.mkdirSync(path.join(radice, '.git'));
+  fs.mkdirSync(path.join(radice, 'src'));
+  if (conWiki) {
+    fs.mkdirSync(path.join(radice, 'wiki'));
+    fs.writeFileSync(path.join(radice, 'wiki', 'index.md'), '# Wiki\n');
+    if (conSchema) fs.writeFileSync(path.join(radice, 'wiki', 'WIKI-SCHEMA.md'), '# Schema\n');
+  }
+  return radice;
+}
+const CTX_LBA = { progetto: 'Prova', registrato: true, lba_no: false };
+
+test('radiceProgetto: segnaposto, poi .git (anche file, come nei worktree), altrimenti null', () => {
+  const r = progettoGit(false);
+  assert.strictEqual(lib.radiceProgetto(path.join(r, 'src'), null), r);
+  assert.strictEqual(lib.radiceProgetto(path.join(r, 'src'), { nome: 'X', radice: '/altrove' }), '/altrove');
+  const w = cartellaTmp();
+  fs.writeFileSync(path.join(w, '.git'), 'gitdir: /da/qualche/parte\n');
+  assert.strictEqual(lib.radiceProgetto(w, null), w);
+  assert.strictEqual(lib.radiceProgetto(cartellaTmp(), null), null);
+  assert.strictEqual(lib.radiceProgetto(undefined, null), null);
+});
+
+test('cartellaNonProgetto: home, radice del disco, temp, scratch', () => {
+  assert.strictEqual(lib.cartellaNonProgetto('/home/ferdi', '/home/ferdi', '/tmp'), true);
+  assert.strictEqual(lib.cartellaNonProgetto('/', '/home/ferdi', '/tmp'), true);
+  assert.strictEqual(lib.cartellaNonProgetto('/tmp/abc', '/home/ferdi', '/tmp'), true);
+  assert.strictEqual(lib.cartellaNonProgetto('C:\\Users\\ROBERT~1\\AppData\\Local\\Temp\\claude\\s\\1\\scratchpad', 'C:\\Users\\Roberto Di Cecco', 'C:\\Users\\Roberto Di Cecco\\AppData\\Local\\Temp'), true);
+  assert.strictEqual(lib.cartellaNonProgetto('/root/x/scratchpad/prova', '/root', '/tmp'), true);
+  assert.strictEqual(lib.cartellaNonProgetto('/root/FerdiScope', '/root', '/tmp'), false);
+  assert.strictEqual(lib.cartellaNonProgetto('/home/ferdi/Desktop/Edicola In', '/home/ferdi', '/tmp'), false);
+});
+
+test('testoLba: con wiki/index.md promemoria, anche su resume', () => {
+  const r = progettoGit(true, true);
+  const t = lib.testoLba({ cwd: path.join(r, 'src'), ctx: null, avvio: false, ...SENZA_ESCLUSIONI });
+  assert.match(t, /leggi `wiki\/index\.md` e segui `wiki\/WIKI-SCHEMA\.md`/);
+  const r2 = progettoGit(true, false);
+  const t2 = lib.testoLba({ cwd: r2, ctx: CTX_LBA, avvio: true, ...SENZA_ESCLUSIONI });
+  assert.match(t2, /leggi `wiki\/index\.md`;/);
+  assert.doesNotMatch(t2, /WIKI-SCHEMA/);
+});
+
+test('testoLba: senza wiki propone solo all\'avvio, in un progetto registrato, senza "no" salvato', () => {
+  const r = progettoGit(false);
+  const t = lib.testoLba({ cwd: r, ctx: CTX_LBA, avvio: true, ...SENZA_ESCLUSIONI });
+  assert.match(t, /Progetto senza wiki LBA/);
+  assert.match(t, /ferdiscope:lba-setup/);
+  assert.match(t, /`lba:Prova:no`/);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: CTX_LBA, avvio: false, ...SENZA_ESCLUSIONI }), null);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: { ...CTX_LBA, lba_no: true }, avvio: true, ...SENZA_ESCLUSIONI }), null);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: { progetto: 'Prova', registrato: true }, avvio: true, ...SENZA_ESCLUSIONI }), null, 'server vecchio');
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: { ...CTX_LBA, registrato: false }, avvio: true, ...SENZA_ESCLUSIONI }), null);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: { ...CTX_LBA, progetto: null }, avvio: true, ...SENZA_ESCLUSIONI }), null);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: null, avvio: true, ...SENZA_ESCLUSIONI }), null, 'server giù');
+});
+
+test('testoLba: niente nelle cartelle che non sono progetti', () => {
+  const r = progettoGit(false);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: CTX_LBA, avvio: true, casa: r, temp: '/nessuna-temp', nomiTemp: false }), null);
+  assert.strictEqual(lib.testoLba({ cwd: r, ctx: CTX_LBA, avvio: true }), null, 'sotto la cartella temporanea vera');
+  assert.strictEqual(lib.testoLba({ cwd: cartellaTmp(), ctx: CTX_LBA, avvio: true, ...SENZA_ESCLUSIONI }), null, 'senza .git né segnaposto');
+});
