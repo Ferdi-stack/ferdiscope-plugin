@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.12 — 2026-12-05
+- skill `chi-sei` nel plugin (prima era solo personale sulla VPS): risponde con l'ID Orca e il nome breve della sessione, per farla trovare a un altro agente. Così arriva su tutti i PC con ferdi-sync. Hook invariati.
+
 ## 0.1.11 — 2026-12-04
 - wiki LBA: all'avvio `session-start.js` cerca `wiki/index.md` nella radice del progetto (segnaposto `.ferdiscope`, altrimenti `.git`, anche nei worktree). Se c'è aggiunge il promemoria di leggerla prima di esplorare il codice (anche su resume/compact). Se manca, all'avvio vero aggiunge la proposta di impostarla: solo in un progetto registrato, se il server dice `lba_no: false` (chiave `lba:<progetto>:no` assente), mai nella home, nella radice del disco, nelle cartelle temporanee o di scratch. Con un server senza `lba_no` non propone niente.
 - skill nuova `lba-setup`: domanda breve, il "no" salvato in `lba:<progetto>:no`, procedura per raw/ e wiki/ (index.md con percorsi controllati, concepts/ dalle aree FerdiScope con link alla chiave, stack/, decisions/, WIKI-SCHEMA.md con INGEST/QUERY/LINT e fine sessione), riga di CLAUDE.md solo dopo l'ok, niente commit, avviso se si è in un worktree.
