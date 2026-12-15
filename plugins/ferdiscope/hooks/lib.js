@@ -154,9 +154,25 @@ async function chiediContesto(cfg, dati, timeoutMs = TIMEOUT_MS) {
   }
 }
 
+// 0.1.13: risposte date da Ferdi nella finestra del mattino: { numero, via?, chiavi }, mai il testo.
+// Passano solo numeri e nomi di chiave della forma attesa: finiscono in un messaggio per Claude.
+function leggiRisposte(r) {
+  if (!r || typeof r !== 'object' || !Number.isInteger(r.numero) || r.numero < 1 || !Array.isArray(r.chiavi)) return null;
+  const chiavi = r.chiavi.filter((c) => typeof c === 'string' && /^(area|indice|storia):[\p{L}\p{N} ._:-]{1,120}$/u.test(c)).slice(0, 10);
+  if (!chiavi.length) return null;
+  return { numero: r.numero, via: Number.isInteger(r.via) && r.via > 0 ? Math.min(r.via, r.numero) : 0, chiavi };
+}
+
+function testoRisposte({ numero, via, chiavi }) {
+  const quante = `${numero} task${via ? `, di cui ${via} con il via libera` : ''}`;
+  return `Finestra del mattino: Ferdi ha risposto a ${quante}. Le risposte sono in ${chiavi.map((c) => '`' + c + '`').join(', ')} ` +
+    '(righe [R], oppure storia per i task chiusi): leggile con get_memory_entries se riguardano il lavoro in corso. ' +
+    'Aggiornano ciò che sai e non fanno partire lavori: un via libera si propone a Ferdi e si comincia solo se conferma qui.';
+}
+
 // POST <url>/hooks con l'evento, dopo preparaEvento (segreti mascherati, campi
 // lunghi tagliati). Niente richiesta verso URL non locali senza token o non https.
-// Non lancia mai; restituisce true se il server ha risposto 2xx, oppure {avviso} se il server ne manda uno.
+// Non lancia mai; restituisce true se il server ha risposto 2xx, oppure {avviso, risposte} con ciò che il server manda.
 async function inoltraEvento(cfg, evento, timeoutMs = TIMEOUT_MS, max = MAX_CAMPO_DEFAULT) {
   try {
     if (!destinazioneAmmessa(cfg)) return false;
@@ -167,7 +183,9 @@ async function inoltraEvento(cfg, evento, timeoutMs = TIMEOUT_MS, max = MAX_CAMP
     }, timeoutMs);
     if (!r.ok) return false;
     const risposta = analizzaInput(r.testo);
-    return risposta && typeof risposta.avviso === 'string' && risposta.avviso ? { avviso: risposta.avviso.slice(0, 1000) } : true;
+    const avviso = risposta && typeof risposta.avviso === 'string' && risposta.avviso ? risposta.avviso.slice(0, 1000) : null;
+    const risposte = leggiRisposte(risposta && risposta.risposte);
+    return avviso || risposte ? { ...(avviso ? { avviso } : {}), ...(risposte ? { risposte } : {}) } : true;
   } catch (e) {
     return false;
   }
@@ -368,7 +386,7 @@ module.exports = {
   preparaEvento,
   MAX_CAMPO_DEFAULT,
   chiediContesto,
-  inoltraEvento,
+  inoltraEvento, leggiRisposte, testoRisposte,
   testoContesto,
   testoSessioni,
   radiceProgetto,

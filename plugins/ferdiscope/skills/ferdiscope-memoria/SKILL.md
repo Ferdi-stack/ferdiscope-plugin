@@ -1,6 +1,6 @@
 ---
 name: ferdiscope-memoria
-description: Da usare quando si legge o si aggiorna la memoria FerdiScope di un progetto (chiavi indice, area, storia; righe [F] [P] [I] [?] [D] [S]), quando Ferdi chiude la sessione o chiede di aggiornarla, o quando il contesto di avvio dice che il progetto non ha ancora indice e aree.
+description: Da usare quando si legge o si aggiorna la memoria FerdiScope di un progetto (chiavi indice, area, storia; righe [F] [P] [I] [?] [D] [R] [S]), quando Ferdi chiude la sessione o chiede di aggiornarla, quando il contesto dice che Ferdi ha risposto a dei task o dato un via libera, o quando il contesto di avvio dice che il progetto non ha ancora indice e aree.
 ---
 
 # Memoria FerdiScope
@@ -17,7 +17,7 @@ FerdiScope tiene, per ogni progetto, un **indice** e delle **aree** fatte di rig
 | `area:globale:<area>` (progetto `FerdiScope`) | progetti, vps, accessi, strumenti, dispositivi | quando il lavoro tocca la macchina, gli accessi o un dispositivo |
 | `indice:<progetto>` | stato in breve, elenco delle aree | già nel contesto |
 | `area:<progetto>:<area>` | sezioni Cosa copre / Stato / Trappole / Decisioni / Da fare | quando il lavoro tocca quell'area |
-| `storia:<progetto>:<area>` | righe `[S data]` che non valgono più | **mai di default**: solo se serve capire il passato |
+| `storia:<progetto>:<area>` (per l'indice `storia:<progetto>:indice`) | righe `[S data]` che non valgono più | **mai di default**: solo se serve capire il passato |
 
 ## Strumenti (server MCP FerdiScope)
 
@@ -54,9 +54,34 @@ Il token di FerdiScope e ogni altra credenziale non passano dall'assistente: li 
 | `[I]` | intenzione | non è una cosa fatta |
 | `[?]` | domanda per Ferdi | si chiede a lui, non si risponde da soli |
 | `[D]` | decisione di Ferdi | non si cambia se Ferdi non l'ha detto |
+| `[R data]` | risposta di Ferdi alla riga sopra, data dalla finestra del mattino | vale come detta da lui; si incorpora e si toglie (vedi sotto) |
 | `[S data]` | storia: era vero, non lo è più | sta nella chiave `storia:` |
 
 Un `[F]` si scrive solo con un comando di verifica che si può rilanciare, e solo se tutta la riga l'hai verificata tu in questa sessione. Ciò che non hai verificato resta senza `[F]` (o è un `[?]`). Le date sono quelle di oggi in Europe/Rome.
+
+## Finestra del mattino: domande a Ferdi e sue risposte
+
+Ogni mattina Ferdi vede in una pagina le righe in sospeso (`[I]`, `[?]`, `[P]` di aree e indici) divise in "Tocca a te" e "Posso farlo io". Le risposte arrivano subito in memoria.
+
+**Far comparire una riga.** In fondo alla riga si aggiunge una nota, sulla stessa riga:
+
+`- [I] <appunto tecnico> {chi: ferdi; chiedi: <domanda semplice>; entro: AAAA-MM-GG}`
+
+- `chi: ferdi` = solo lui lo sa o può farlo (esiti, prove a mano, account, scelte). `chi: claude` = lo può fare una sessione, con il suo via libera.
+- `chiedi` = **una** domanda in italiano semplice, senza nomi di file né sigle, a cui si risponde in una frase. Due domande = due righe, perché "Fatto" chiude la riga intera. Niente `{` `}` nel testo.
+- `entro` = la scadenza vera, solo se c'è. La data dentro `[I data]` è quella di scrittura.
+- Senza nota la riga sta solo in "Vedi tutte". La nota si mette quando si aggiorna la memoria, alle poche righe che aspettano davvero Ferdi. Se la riga cambia significato, si aggiorna anche `chiedi`.
+
+**Leggere le risposte.** Sotto la riga del task:
+- `- [R data] Ferdi: «testo»`: la sua risposta.
+- `- [R data] Ferdi: via libera. «eventuali indicazioni»`: può farlo Claude.
+- I task chiusi da lui sono già in storia (`→ Ferdi: fatto.` oppure `→ Ferdi: non interessa più.`): non riproporli.
+
+**Regole.**
+- Una risposta **non fa partire lavori**: aggiorna ciò che sai. Si lavora solo su quello che Ferdi chiede in sessione.
+- Se il contesto di avvio dice che ci sono via libera, leggi quelle chiavi, proponili a Ferdi in poche righe all'inizio e comincia **solo se conferma lì**. Se Ferdi chiede altro, prima quello.
+- Quando lavori su un punto con una `[R]`, incorpora la risposta nella riga (`replace`) e togli la `[R]` (`remove`). Con `to_history` o `remove` della riga, le sue `[R]` la seguono da sole. Un via libera eseguito va in storia con `to_history`.
+- Non scrivere mai tu una riga `[R]`: sono solo parole di Ferdi arrivate dalla finestra.
 
 ## Aggiornare la memoria: una volta per sessione
 
@@ -68,6 +93,7 @@ Un `[F]` si scrive solo con un comando di verifica che si può rilanciare, e sol
    - fatto corretto o riverificato → `replace` della stessa riga con data nuova;
    - trappola scoperta (cosa che farebbe sbagliare il prossimo) → `add` in `Trappole`;
    - decisione presa da Ferdi in sessione → `add` di una `[D]` in `Decisioni`;
+   - risposta di Ferdi `[R]` su un punto lavorato → incorporata nella riga, poi `remove` della `[R]`;
    - ciò che non è più vero → `to_history` con `note` = cosa è cambiato (mai cancellarlo).
 
    Tieni la forma che l'area ha già (sezioni o elenco): non ristrutturarla.
@@ -109,6 +135,7 @@ Il file `.ferdiscope` nella cartella radice contiene una riga: il nome del proge
 |---|---|
 | Aggiungere "Sessione del <data>: …" all'area o alla storia | Correggere le righe che sono cambiate |
 | Usare un `[F]` scaduto come vero | Rilanciare la verifica, poi usarlo |
+| Cominciare un lavoro perché c'è un via libera | Proporlo a Ferdi e aspettare la conferma in sessione |
 | Trattare `[P]`/`[I]` come fatti | Sono possibilità e intenzioni |
 | Cancellare una riga non più vera | Spostarla in `storia:` come `[S data]` |
 | Riscrivere un'area intera con `set_memory_entries` per cambiare qualche riga | `edit_memory` con le sole righe cambiate |

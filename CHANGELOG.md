@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 — 2026-12-15
+- hooks: su `UserPromptSubmit` `forward.js` manda `ferdiscope_risposte: 1`; se il server risponde con `risposte` (`{ numero, via?, chiavi }`, mai il testo), lo passa a Claude come `systemMessage`. Così una sessione già aperta sa che Ferdi ha risposto dalla finestra del mattino. L'hook è async: può arrivare con un messaggio di ritardo. Con un server vecchio non cambia niente.
+- skill ferdiscope-memoria: righe `[R]`, via libera, nota `{chi; chiedi; entro}` in fondo alle righe in sospeso, `to_history` anche per `indice:`. Richiede il server FerdiScope del 2026-12-15.
+
 ## 0.1.12 — 2026-12-05
 - skill `chi-sei` nel plugin (prima era solo personale sulla VPS): risponde con l'ID Orca e il nome breve della sessione, per farla trovare a un altro agente. Così arriva su tutti i PC con ferdi-sync. Hook invariati.
 
