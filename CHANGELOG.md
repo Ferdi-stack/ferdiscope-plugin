@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14 — 2026-12-18
+- hooks: su `UserPromptSubmit` e `Stop` `forward.js` manda `ferdiscope_dove: { host, orca_terminal? }` (nome del computer e `ORCA_TERMINAL_HANDLE` se la sessione gira in un terminale Orca; nessun'altra variabile di Orca). Serve al recapito delle risposte della finestra del mattino alla sessione giusta (proposta FerdiScope del 2026-12-18). Un server vecchio lo ignora.
+- skill ferdiscope-memoria: campo `dove` nella nota delle righe in sospeso (`vps`, `casa`, `edicola`, `telefono`, `raspberry`), mostrato nella finestra accanto al progetto. Richiede il server FerdiScope del 2026-12-18.
+
 ## 0.1.13 — 2026-12-15
 - hooks: su `UserPromptSubmit` `forward.js` manda `ferdiscope_risposte: 1`; se il server risponde con `risposte` (`{ numero, via?, chiavi }`, mai il testo), lo passa a Claude come `systemMessage`. Così una sessione già aperta sa che Ferdi ha risposto dalla finestra del mattino. L'hook è async: può arrivare con un messaggio di ritardo. Con un server vecchio non cambia niente.
 - skill ferdiscope-memoria: righe `[R]`, via libera, nota `{chi; chiedi; entro}` in fondo alle righe in sospeso, `to_history` anche per `indice:`. Richiede il server FerdiScope del 2026-12-15.

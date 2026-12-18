@@ -65,11 +65,12 @@ Ogni mattina Ferdi vede in una pagina le righe in sospeso (`[I]`, `[?]`, `[P]` d
 
 **Far comparire una riga.** In fondo alla riga si aggiunge una nota, sulla stessa riga:
 
-`- [I] <appunto tecnico> {chi: ferdi; chiedi: <domanda semplice>; entro: AAAA-MM-GG}`
+`- [I] <appunto tecnico> {chi: ferdi; chiedi: <domanda semplice>; entro: AAAA-MM-GG; dove: edicola}`
 
 - `chi: ferdi` = solo lui lo sa o può farlo (esiti, prove a mano, account, scelte). `chi: claude` = lo può fare una sessione, con il suo via libera.
 - `chiedi` = **una** domanda in italiano semplice, senza nomi di file né sigle, a cui si risponde in una frase. Due domande = due righe, perché "Fatto" chiude la riga intera. Niente `{` `}` nel testo.
 - `entro` = la scadenza vera, solo se c'è. La data dentro `[I data]` è quella di scrittura.
+- `dove` = il dispositivo a cui si riferisce la domanda, solo se ce n'è uno: `vps`, `casa` (PC di casa), `edicola` (PC dell'edicola), `telefono`, `raspberry`. Ferdi lo vede accanto al progetto. Per `chi: claude` è il dispositivo dove va fatto il lavoro.
 - Senza nota la riga sta solo in "Vedi tutte". La nota si mette quando si aggiorna la memoria, alle poche righe che aspettano davvero Ferdi. Se la riga cambia significato, si aggiorna anche `chiedi`.
 
 **Leggere le risposte.** Sotto la riga del task:

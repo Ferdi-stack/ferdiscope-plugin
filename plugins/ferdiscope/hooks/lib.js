@@ -373,7 +373,20 @@ function testoLba({ cwd, segnaposto, ctx, avvio, casa, temp, nomiTemp } = {}) {
   }
 }
 
+// 0.1.14: dove gira la sessione, per il recapito con Orca (FerdiScope, proposta del 2026-12-18): nome del computer e
+// handle del terminale Orca. Mai altre variabili di Orca (ci sono anche token). → { host, orca_terminal? } o null.
+const RE_HOST = /^[A-Za-z0-9._-]{1,63}$/;
+const RE_TERMINALE = /^term_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function dove(env, host = os.hostname()) {
+  const out = {};
+  if (typeof host === 'string' && RE_HOST.test(host)) out.host = host;
+  const t = env && env.ORCA_TERMINAL_HANDLE;
+  if (typeof t === 'string' && RE_TERMINALE.test(t)) out.orca_terminal = t;
+  return Object.keys(out).length ? out : null;
+}
+
 module.exports = {
+  dove,
   NON_DISPONIBILE,
   REGOLE,
   TIMEOUT_MS,

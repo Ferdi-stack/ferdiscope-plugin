@@ -429,3 +429,11 @@ test('testoLba: niente nelle cartelle che non sono progetti', () => {
   assert.strictEqual(lib.testoLba({ cwd: r, ctx: CTX_LBA, avvio: true }), null, 'sotto la cartella temporanea vera');
   assert.strictEqual(lib.testoLba({ cwd: cartellaTmp(), ctx: CTX_LBA, avvio: true, ...SENZA_ESCLUSIONI }), null, 'senza .git né segnaposto');
 });
+
+test('dove: nome del computer e terminale Orca validi, nient\'altro', () => {
+  const T = 'term_dad22679-8752-4875-983a-29c61233134e';
+  assert.deepEqual(lib.dove({ ORCA_TERMINAL_HANDLE: T, ORCA_AGENT_HOOK_TOKEN: 'segreto' }, 'DESKTOP-IFTBEOE'), { host: 'DESKTOP-IFTBEOE', orca_terminal: T });
+  assert.deepEqual(lib.dove({}, 'vps'), { host: 'vps' });
+  assert.deepEqual(lib.dove({ ORCA_TERMINAL_HANDLE: 'term_x' }, 'a b'), null);
+  assert.equal(lib.dove(undefined, 'h').host, 'h');
+});

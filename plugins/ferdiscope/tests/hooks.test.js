@@ -214,7 +214,10 @@ test('forward senza segnaposto: inoltra l\'evento così com\'è', async () => {
     const evento = { session_id: 's2', cwd: tmp, hook_event_name: 'Stop' };
     const r = await esegui(FORWARD, JSON.stringify(evento), ambiente({ FERDISCOPE_URL: `http://127.0.0.1:${srv.porta}` }));
     assert.strictEqual(r.codice, 0);
-    assert.deepStrictEqual(JSON.parse(srv.richieste[0].corpo), evento);
+    // 0.1.14: su Stop si aggiunge solo ferdiscope_dove (nome del computer, più il terminale Orca se c'è).
+    const { ferdiscope_dove: dove, ...resto } = JSON.parse(srv.richieste[0].corpo);
+    assert.deepStrictEqual(resto, evento);
+    assert.strictEqual(dove.host, os.hostname());
   } finally {
     await srv.chiudi();
   }

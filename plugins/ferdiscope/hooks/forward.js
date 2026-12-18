@@ -23,6 +23,11 @@ async function main() {
   if (segnaposto) evento.ferdiscope_project = segnaposto.nome;
   // 0.1.13: dice al server che questo plugin sa passare a Claude il campo `risposte`.
   if (evento.hook_event_name === 'UserPromptSubmit') evento.ferdiscope_risposte = 1;
+  // 0.1.14: computer e terminale Orca, per il recapito delle risposte alla sessione giusta.
+  if (evento.hook_event_name === 'UserPromptSubmit' || evento.hook_event_name === 'Stop') {
+    const d = lib.dove(process.env);
+    if (d) evento.ferdiscope_dove = d;
+  }
   const r = await lib.inoltraEvento(cfg, evento, 3000, lib.maxCampo(process.env));
   // 0.1.7: avviso di costo del server. Da un hook async arriva a Claude al turno dopo (Ferdi non lo vede): lo riferisce Claude.
   const messaggi = [];
