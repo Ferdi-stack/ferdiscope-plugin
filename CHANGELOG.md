@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.15 — 2026-12-19
+- skill ferdiscope-memoria: campo `sicuro` (`lettura` | `annullabile`, quest'ultimo con `dove`) nella nota delle righe di Claude, riga `[R] Ferdi: fai pure.`, tool `fai_pure` da chiamare prima di lavorare senza chiedere (solo PRESO, nei limiti di `sicuro`), messaggi di FerdiScope via Orca. Hook invariati. Richiede il server FerdiScope del 2026-12-19.
+
 ## 0.1.14 — 2026-12-18
 - hooks: su `UserPromptSubmit` e `Stop` `forward.js` manda `ferdiscope_dove: { host, orca_terminal? }` (nome del computer e `ORCA_TERMINAL_HANDLE` se la sessione gira in un terminale Orca; nessun'altra variabile di Orca). Serve al recapito delle risposte della finestra del mattino alla sessione giusta (proposta FerdiScope del 2026-12-18). Un server vecchio lo ignora.
 - skill ferdiscope-memoria: campo `dove` nella nota delle righe in sospeso (`vps`, `casa`, `edicola`, `telefono`, `raspberry`), mostrato nella finestra accanto al progetto. Richiede il server FerdiScope del 2026-12-18.
