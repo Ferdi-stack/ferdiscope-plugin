@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.16 — 2026-12-21
+- skill ferdiscope-memoria: chi scrive un controllo di sola lettura mette sempre la nota con `sicuro: lettura` e il percorso del file, così compare "Fai pure"; descritto il valutatore giornaliero di FerdiScope. Hook invariati.
+
 ## 0.1.15 — 2026-12-19
 - skill ferdiscope-memoria: campo `sicuro` (`lettura` | `annullabile`, quest'ultimo con `dove`) nella nota delle righe di Claude, riga `[R] Ferdi: fai pure.`, tool `fai_pure` da chiamare prima di lavorare senza chiedere (solo PRESO, nei limiti di `sicuro`), messaggi di FerdiScope via Orca. Hook invariati. Richiede il server FerdiScope del 2026-12-19.
 
